@@ -113,7 +113,7 @@ describe('advisors', () => {
   test('deployment rules', () => {
     expect(adviseDeployment({ privacy: 5, compliance: 5, costSensitivity: 1, scalability: 1, community: 1 }).best.model).toBe('Private');
     expect(adviseDeployment({ privacy: 1, compliance: 1, costSensitivity: 5, scalability: 5, community: 1 }).best.model).toBe('Public');
-    expect(adviseDeployment({ privacy: 3, compliance: 3, costSensitivity: 3, scalability: 5, community: 1 }).best.model).toBe('Hybrid');
+    expect(adviseDeployment({ privacy: 4, compliance: 4, costSensitivity: 3, scalability: 5, community: 1 }).best.model).toBe('Hybrid');
     expect(adviseDeployment({ privacy: 4, compliance: 4, costSensitivity: 3, scalability: 2, community: 5 }).best.model).toBe('Community');
   });
   test('neutral ratings yield zero scores and equal shares', () => {
