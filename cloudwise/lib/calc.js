@@ -3,10 +3,11 @@ import { PRICING } from './pricing';
 
 const num = (v) => (v === '' || v === null || v === undefined ? NaN : Number(v));
 const round = (x, d = 1) => Math.round(x * 10 ** d) / 10 ** d;
-function range(obj, key, min, max, label, errs) {
+function range(obj, key, min, max, label, errs, opts = {}) {
   const v = num(obj?.[key]);
   if (!Number.isFinite(v)) errs.push(`${label} must be a number`);
   else if (v < min || v > max) errs.push(`${label} must be between ${min} and ${max}`);
+  else if (opts.integer && !Number.isInteger(v)) errs.push(`${label} must be a whole number`);
 }
 
 /* ---------- 1. Cost calculator ---------- */
@@ -14,19 +15,21 @@ export function validateWorkload(w, P = PRICING) {
   const e = [];
   range(w, 'cpu', 0.25, 512, 'vCPU per instance', e);
   range(w, 'ram', 0.5, 4096, 'RAM (GB) per instance', e);
-  range(w, 'instances', 1, 1000, 'Instances', e);
+  range(w, 'instances', 1, 1000, 'Instances', e, { integer: true });
   range(w, 'storage', 0, 1e6, 'Storage (GB)', e);
   range(w, 'bandwidth', 0, 1e7, 'Bandwidth (GB/month)', e);
   range(w, 'hoursPerMonth', 1, 744, 'Hours per month', e);
-  if (!P.workloadFactors[w?.type]) e.push('Unknown workload type');
+  if (!P?.workloadFactors?.[w?.type]) e.push('Unknown workload type');
   return e;
 }
 
 export function compareCosts(w, commitment = 'ondemand', P = PRICING) {
   const errors = validateWorkload(w, P);
+  if (!P?.commitment?.[commitment]) errors.push('Unknown commitment option');
+  if (!Array.isArray(P?.providers) || P.providers.length === 0) errors.push('No pricing providers configured');
   if (errors.length) return { errors, results: [] };
   const f = P.workloadFactors[w.type];
-  const disc = P.commitment[commitment]?.discount ?? 0;
+  const disc = P.commitment[commitment].discount;
   const hrs = num(w.hoursPerMonth), n = num(w.instances);
   const results = P.providers.map((p) => {
     const instanceHourly = (num(w.cpu) * p.vcpuHour + num(w.ram) * p.ramGbHour) * f.compute * (1 - disc);
@@ -51,8 +54,8 @@ export function validateScaling(s) {
   range(s, 'peakTraffic', 0, 1e7, 'Peak traffic (req/s)', e);
   range(s, 'requestsPerInstance', 1, 1e6, 'Requests/s per instance', e);
   range(s, 'targetUtilization', 10, 100, 'Target utilization (%)', e);
-  range(s, 'minInstances', 1, 1000, 'Minimum instances', e);
-  range(s, 'maxInstances', 1, 1000, 'Maximum instances', e);
+  range(s, 'minInstances', 1, 1000, 'Minimum instances', e, { integer: true });
+  range(s, 'maxInstances', 1, 1000, 'Maximum instances', e, { integer: true });
   range(s, 'slaTarget', 50, 100, 'SLA target (% requests served)', e);
   if (!PATTERNS[s?.pattern]) e.push('Unknown traffic pattern');
   if (!e.length) {
@@ -74,6 +77,8 @@ export function trafficProfile(s) {
 // Reactive scaling: capacity in hour h is sized from hour h-1 traffic (1h provisioning lag).
 export function simulateScaling(s, instanceHourly = 0) {
   const errors = validateScaling(s);
+  const hourlyPrice = num(instanceHourly);
+  if (!Number.isFinite(hourlyPrice) || hourlyPrice < 0) errors.push('Instance hourly cost must be a non-negative number');
   if (errors.length) return { errors };
   const rpi = num(s.requestsPerInstance), eff = (rpi * num(s.targetUtilization)) / 100;
   const min = num(s.minInstances), max = num(s.maxInstances);
@@ -91,8 +96,8 @@ export function simulateScaling(s, instanceHourly = 0) {
   const total = traffic.reduce((a, t) => a + t, 0);
   const served = rows.reduce((a, r) => a + Math.min(r.traffic, r.capacity), 0);
   const servedPct = total > 0 ? (served / total) * 100 : 100;
-  const dailyCost = rows.reduce((a, r) => a + r.instances, 0) * instanceHourly;
-  const monthlyCost = dailyCost * 30, staticMonthlyCost = max * 24 * 30 * instanceHourly;
+  const dailyCost = rows.reduce((a, r) => a + r.instances, 0) * hourlyPrice;
+  const monthlyCost = dailyCost * 30, staticMonthlyCost = max * 24 * 30 * hourlyPrice;
   const recommendedMax = Math.ceil(Math.max(...traffic) / eff);
   return { errors: [], rows, events, breachHours: rows.filter((r) => r.breach).length, servedPct, slaMet: servedPct >= num(s.slaTarget),
     dailyCost, monthlyCost, staticMonthlyCost, savingsPct: staticMonthlyCost > 0 ? ((staticMonthlyCost - monthlyCost) / staticMonthlyCost) * 100 : 0,
