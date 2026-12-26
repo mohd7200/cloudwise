@@ -4,16 +4,19 @@ All API routes are dynamic Next.js App Router handlers under `cloudwise/app/api/
 
 ## Health check
 
-### `GET /api/health`
-Returns service readiness metadata without requiring a database connection.
+### `GET /health` and `GET /api/health`
+Returns hackathon evaluation metadata and service readiness without requiring a database connection. `/health` rewrites to `/api/health` via `next.config.js`.
 
 **Response (`200 OK`)**
 ```json
 {
+  "roll_no": "2500320100727",
+  "problem": 2,
+  "commit": "a1b2c3d",
   "status": "ok",
   "service": "cloudwise",
   "databaseConfigured": true,
-  "timestamp": "2026-12-24T00:00:00.000Z"
+  "timestamp": "2026-12-26T05:00:00.000Z"
 }
 ```
 
