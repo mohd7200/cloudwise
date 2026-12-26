@@ -1,12 +1,202 @@
-@tailwind base; @tailwind components; @tailwind utilities;
-@layer base { body { @apply bg-slate-50 text-slate-800 dark:bg-night-900 dark:text-slate-100 antialiased; } }
-@layer components {
-  .card { @apply rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-night-800; }
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-white/15 dark:bg-night-900; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50; }
-  .btn-primary { @apply btn bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:brightness-110; }
-  .btn-ghost { @apply btn border border-slate-300 hover:bg-slate-100 dark:border-white/15 dark:hover:bg-white/5; }
-  .th { @apply px-3 py-2 text-left font-medium text-slate-500 dark:text-slate-400; }
-  .td { @apply px-3 py-2; }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream-100 text-brand-900 antialiased dark:bg-night-900 dark:text-cream-100;
+    background-image:
+      radial-gradient(circle at 8% 4%, rgba(181, 132, 86, 0.11), transparent 36%),
+      radial-gradient(circle at 92% 10%, rgba(107, 62, 38, 0.08), transparent 34%),
+      radial-gradient(circle at 50% 100%, rgba(212, 180, 140, 0.14), transparent 44%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(circle at 10% 6%, rgba(181, 132, 86, 0.12), transparent 38%),
+      radial-gradient(circle at 90% 12%, rgba(139, 90, 43, 0.10), transparent 34%),
+      radial-gradient(circle at 50% 95%, rgba(74, 44, 29, 0.22), transparent 46%);
+  }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@layer components {
+  /* Interactive card with warm cursor-tracking hover light */
+  .card {
+    @apply relative overflow-hidden rounded-2xl border border-cream-300/90 bg-white p-5 shadow-warm transition-all duration-300 dark:border-brand-300/15 dark:bg-night-800/95;
+    --mx: 50%;
+    --my: 50%;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(181, 132, 86, 0.16),
+      rgba(212, 180, 140, 0.06) 40%,
+      transparent 72%
+    );
+  }
+  .dark .card::before {
+    background: radial-gradient(
+      360px circle at var(--mx) var(--my),
+      rgba(212, 180, 140, 0.18),
+      rgba(181, 132, 86, 0.06) 40%,
+      transparent 74%
+    );
+  }
+  .card:hover {
+    @apply border-brand-400/65 shadow-warm-lg dark:border-brand-300/40;
+    transform: translateY(-2px);
+  }
+  .card:hover::before {
+    opacity: 1;
+  }
+  .card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Compact hoverable KPI tile */
+  .kpi-card {
+    @apply card p-4;
+  }
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    border-radius: 999px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, #b58456, #6b3e26, transparent);
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .kpi-card:hover::after {
+    opacity: 1;
+  }
+
+  /* Form controls */
+  .input {
+    @apply w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm text-brand-900 outline-none transition-all duration-200 hover:border-brand-400/60 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-400/25 dark:border-brand-300/20 dark:bg-night-900 dark:text-cream-100 dark:hover:border-brand-300/40 dark:focus:border-brand-300;
+  }
+
+  /* Buttons with hover light sweep */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn text-white shadow-warm;
+    background: linear-gradient(135deg, #4a2c1d 0%, #6b3e26 52%, #9a6737 100%);
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 245, 230, 0.35), transparent);
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px -8px rgba(107, 62, 38, 0.55), 0 0 16px rgba(181, 132, 86, 0.35);
+    filter: brightness(1.06);
+  }
+  .btn-primary:hover:not(:disabled)::after {
+    left: 140%;
+  }
+
+  .btn-ghost {
+    @apply btn border border-cream-300 bg-white/80 text-brand-700 hover:border-brand-400/70 hover:bg-brand-50 hover:text-brand-900 hover:shadow-glow dark:border-brand-300/20 dark:bg-night-800/70 dark:text-brand-200 dark:hover:border-brand-300/50 dark:hover:bg-night-700 dark:hover:text-cream-50;
+  }
+
+  /* Advanced sidebar menu item with sliding hover light */
+  .nav-item {
+    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-left text-sm font-medium text-brand-700/80 transition-all duration-200 dark:text-cream-200/75;
+  }
+  .nav-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(181, 132, 86, 0.22), rgba(212, 180, 140, 0.08) 55%, transparent);
+    transition: opacity 0.25s ease;
+  }
+  .nav-item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #d4b48c, #8b5a2b);
+    transform: scaleY(0);
+    transition: transform 0.25s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 0 12px rgba(181, 132, 86, 0.8);
+  }
+  .nav-item:hover {
+    @apply text-brand-900 dark:text-white;
+    transform: translateX(2px);
+    box-shadow: 0 0 0 1px rgba(181, 132, 86, 0.22);
+  }
+  .nav-item:hover::before {
+    opacity: 1;
+  }
+  .nav-item:hover::after {
+    transform: scaleY(0.65);
+  }
+  .nav-item-active {
+    @apply text-white shadow-warm dark:text-white;
+    background: linear-gradient(135deg, #4a2c1d 0%, #6b3e26 60%, #8b5a2b 100%);
+    box-shadow: 0 8px 22px -8px rgba(74, 44, 29, 0.55), 0 0 0 1px rgba(212, 180, 140, 0.35);
+  }
+  .nav-item-active:hover {
+    @apply text-white;
+    transform: translateX(2px);
+    box-shadow: 0 10px 26px -8px rgba(107, 62, 38, 0.65), 0 0 18px rgba(181, 132, 86, 0.35);
+  }
+  .nav-item-active::after {
+    transform: scaleY(1);
+    background: linear-gradient(180deg, #fff5e6, #d4b48c);
+  }
+
+  /* Tables */
+  .th {
+    @apply px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-brand-600/80 dark:text-brand-200/75;
+  }
+  .td {
+    @apply px-3 py-2.5;
+  }
+  .table-row-hover {
+    @apply border-t border-cream-200 transition-colors duration-200 hover:bg-brand-50/90 dark:border-brand-300/10 dark:hover:bg-night-700/70;
+  }
+
+  /* Range slider accent */
+  input[type='range'].brown-range {
+    accent-color: #8b5a2b;
+  }
+  .dark input[type='range'].brown-range {
+    accent-color: #d4b48c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
